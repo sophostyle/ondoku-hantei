@@ -1,0 +1,71 @@
+{
+  "units": [
+    {
+      "id": "g1-u5",
+      "grade": 1,
+      "label": "1年 Unit 5",
+      "title": "My Brother in Hawaii",
+      "pages": "教科書 p.62〜66",
+      "parts": [
+        {
+          "name": "Part 1",
+          "note": "理子が兄の文也についてスピーチ",
+          "sentences": [
+            { "text": "This is my brother, Fumiya." },
+            { "text": "He's twenty-four years old." },
+            { "text": "He lives in Honolulu, Hawaii." },
+            { "text": "He works as a tour guide." },
+            { "text": "He really likes Hawaii." },
+            { "text": "He can speak English very well." },
+            { "text": "Fumiya studies a lot about Hawaii." },
+            { "text": "He writes a blog about local food, nature, and beautiful spots." },
+            { "text": "I enjoy reading his blog very much." }
+          ]
+        },
+        {
+          "name": "Part 2",
+          "note": "スピーチのあと、エディが質問",
+          "sentences": [
+            { "speaker": "Riko", "text": "Do you have any questions?" },
+            { "speaker": "Eddy", "text": "Yes. Does Fumiya live near a beach?" },
+            { "speaker": "Riko", "text": "Yes, he does." },
+            { "speaker": "Riko", "text": "Hawaii has many beautiful beaches." },
+            { "speaker": "Eddy", "text": "Does he go to the beach every day?" },
+            { "speaker": "Riko", "text": "No, he doesn't. Not every day." },
+            { "speaker": "Riko", "text": "He usually goes to the beach on weekends." },
+            { "speaker": "Eddy", "text": "What does he do there?" },
+            { "speaker": "Riko", "text": "He swims and surfs with his friends." },
+            { "speaker": "Riko", "text": "Sometimes he swims with dolphins." },
+            { "speaker": "Riko", "text": "He really enjoys life in Hawaii." },
+            { "speaker": "Eddy", "text": "Wow, that's nice!" }
+          ]
+        },
+        {
+          "name": "Read and Think",
+          "note": "文也のブログ「Cafe Maria」",
+          "sentences": [
+            { "text": "Cafe Maria is my favorite restaurant in Honolulu." },
+            { "text": "The restaurant does not have a website, but it is very popular." },
+            { "text": "Maria is the owner of the restaurant." },
+            { "text": "She does not speak Japanese, but she knows a lot about Japan." },
+            { "text": "She is kind and friendly." },
+            { "text": "My favorite dish there is loco moco." },
+            { "text": "It is a beef patty and a fried egg on top of rice." },
+            { "text": "It is wonderful." }
+          ]
+        }
+      ]
+    }
+  ],
+  "names": {
+    "fumiya": ["fumiya", "fumia", "fumio", "fumiyah", "foomiya"],
+    "honolulu": ["honolulu", "honolulu's"],
+    "hawaii": ["hawaii", "hawai", "hawaiian"],
+    "riko": ["riko", "rico", "reko", "ricoh"],
+    "eddy": ["eddy", "eddie", "eddi"],
+    "maria": ["maria", "mariah"],
+    "cafe": ["cafe", "caffe"],
+    "loco": ["loco", "loko", "locko"],
+    "moco": ["moco", "moko", "mocco"]
+  }
+}

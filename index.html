@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>教科書 音読チェック</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app" id="app">
+
+  <!-- ========== スタート画面 ========== -->
+  <section id="screen-start" class="screen">
+    <div class="card start-card">
+      <p class="eyebrow">READ ALOUD</p>
+      <h1 class="title">教科書 音読チェック</h1>
+      <p class="lead">教科書の本文を1文ずつ声に出して読もう。言えた単語は緑、うまく伝わらなかった単語は赤で表示されます。</p>
+
+      <div id="data-status" class="data-status" aria-live="polite"></div>
+
+      <fieldset class="count-field">
+        <legend>Unit</legend>
+        <div class="choice-list" id="unit-options" role="radiogroup" aria-label="Unit"></div>
+      </fieldset>
+
+      <fieldset class="count-field">
+        <legend>練習する本文</legend>
+        <div class="count-options part-options" id="part-options" role="radiogroup" aria-label="練習する本文"></div>
+      </fieldset>
+
+      <button type="button" id="start-btn" class="btn btn-primary btn-large" disabled>
+        スタート
+      </button>
+      <p class="hint" id="start-hint">本文データを読み込み中…</p>
+      <p class="support-note hidden" id="support-note">
+        このブラウザは音声認識に対応していません。パソコンは Chrome か Edge、iPhone・iPad は Safari で開いてください。
+      </p>
+    </div>
+  </section>
+
+  <!-- ========== 練習画面 ========== -->
+  <section id="screen-quiz" class="screen hidden">
+    <div class="quiz-topbar">
+      <span id="progress-text" class="progress-text">1 / 9 文</span>
+      <span id="part-text" class="score-text">Part 1</span>
+    </div>
+
+    <div class="progress-track">
+      <div id="progress-fill" class="progress-fill"></div>
+    </div>
+
+    <div class="card quiz-card">
+      <div class="prompt-area">
+        <p id="speaker" class="speaker hidden">Riko</p>
+        <p id="sentence" class="sentence" aria-live="polite"></p>
+        <p class="tap-hint">単語をタップすると、その単語の発音を聞けます</p>
+      </div>
+
+      <div class="listen-row">
+        <button type="button" id="model-btn" class="speak-btn">
+          <span class="speak-icon" aria-hidden="true">🔊</span>
+          <span>お手本を聞く</span>
+        </button>
+        <label class="slow-toggle">
+          <input type="checkbox" id="slow-check">
+          <span>ゆっくり</span>
+        </label>
+      </div>
+
+      <button type="button" id="mic-btn" class="btn btn-mic btn-large">
+        <span class="mic-icon" aria-hidden="true">🎤</span>
+        <span id="mic-label">言ってみる</span>
+      </button>
+
+      <p id="heard" class="heard hidden"></p>
+      <div id="feedback" class="feedback hidden" role="status" aria-live="polite"></div>
+
+      <div class="nav-row">
+        <button type="button" id="prev-btn" class="btn btn-ghost">← 前の文</button>
+        <button type="button" id="next-btn" class="btn btn-primary">次の文 →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 終了画面 ========== -->
+  <section id="screen-result" class="screen hidden">
+    <div class="card result-card">
+      <p class="eyebrow">FINISH</p>
+      <h1 class="title">おつかれさま！</h1>
+      <p id="result-lead" class="lead"></p>
+
+      <div id="wrong-section" class="wrong-section hidden">
+        <h3 class="wrong-title">赤い単語が残った文</h3>
+        <ul id="wrong-list" class="wrong-list"></ul>
+      </div>
+
+      <div class="result-actions">
+        <button type="button" id="review-btn" class="btn btn-secondary btn-large hidden">この文だけもう一度</button>
+        <button type="button" id="retry-btn" class="btn btn-primary btn-large">同じ本文を最初から</button>
+        <button type="button" id="home-btn" class="btn btn-ghost btn-large">本文を選びなおす</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script src="match.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
