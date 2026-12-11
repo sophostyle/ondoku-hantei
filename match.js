@@ -4,7 +4,8 @@
    次の違いは同じとみなす:
      - 大文字・小文字、記号（. , ! ? など）、アクセント記号（café → cafe）
      - 短縮形（he's = he is、doesn't = does not など）
-     - 数字（24 = twenty-four）、ハイフン（twenty-four = twenty four）
+     - 数字（24 = twenty-four）、ハイフン（twenty-four = twenty four）、時刻（6:00 = 6 o'clock）
+     - 略語の点（U.K. = UK）
      - 2語に分かれた聞き取り（web site = website）
      - sentences.json の "names" に書いた人名などの聞き取り違い
    ========================================================= */
@@ -58,7 +59,8 @@
       .toLowerCase()
       .replace(/[‘’ʼ`´]/g, "'")
       .replace(/^[^a-z0-9']+|[^a-z0-9']+$/g, "")
-      .replace(/^'+|'+$/g, "");
+      .replace(/^'+|'+$/g, "")
+      .replace(/^([a-z](?:\.[a-z])+)$/, (m) => m.replace(/\./g, "")); // u.k → uk
   }
 
   // 1語を、比べるための小さな単位（トークン）に分ける
@@ -68,10 +70,16 @@
     let parts;
     if (/^\d+$/.test(w)) {
       parts = numberToWords(Number(w)).split(" ");
+    } else if (/^\d{1,2}:00$/.test(w)) {
+      parts = numberToWords(Number(w.split(":")[0])).split(" ").concat(["o'clock"]); // 6:00 → six o'clock
+    } else if (w === "oclock") {
+      parts = ["o'clock"];
     } else if (CONTRACTIONS[w]) {
       parts = CONTRACTIONS[w].split(" ");
     } else {
-      parts = w.split(/-+/).filter(Boolean);
+      // 2-2 → two two のように、ハイフンでつながった数字も読み方にする
+      parts = [].concat(...w.split(/-+/).filter(Boolean).map((p) =>
+        /^\d+$/.test(p) ? numberToWords(Number(p)).split(" ") : [p]));
     }
     return parts.map((p) => {
       const q = SAME[p] || p;

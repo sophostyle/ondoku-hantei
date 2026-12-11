@@ -5,7 +5,7 @@
 ## ファイル
 - `index.html` / `style.css` … 画面。見た目は `sophostyle/nihongo-eigo` に合わせている
 - `app.js` … 画面の動き、音声認識（Web Speech API, en-US, continuous, maxAlternatives 5）、お手本の読み上げ（speechSynthesis）
-- `match.js` … 正解の文と聞き取った文の照らし合わせ（最長共通部分列）。短縮形・数字・ハイフン・イギリス式つづり・2語に分かれた聞き取りを同じとみなす。Node でも `require` できる
+- `match.js` … 正解の文と聞き取った文の照らし合わせ（最長共通部分列）。短縮形・数字・時刻（6:00）・ハイフン・略語の点（U.K.）・イギリス式つづり・2語に分かれた聞き取りを同じとみなす。Node でも `require` できる
 - `sentences.json` … 本文データ
   - `units[]` … `label`（例: "1年 Unit 5"）、`title`、`pages`、`parts[]`
   - `parts[]` … `name`（"Part 1" など）、`note`、`sentences[]`（`text`、会話文は `speaker`）
@@ -23,8 +23,13 @@
 - ページ画像の URL: `https://www.lentrance.com/contents/c/2/cb1b5e67-966c-451a-9d3c-a958e824d4c2/e/OEBPS/001-0062/001-0062.webp`
   - `001-XXXX` の数字が教科書の印刷ページ番号と一致する（p.62 → `001-0062`）
   - 文字は画像なので、内蔵ブラウザで開いてスクリーンショット・ズームで読む。このサイトではスクリプトや通信内容の読み取りは使えない
-- 読み取り済み: 1年 Unit 5「My Brother in Hawaii」（扉 p.61、Part 1 p.62〜63、Part 2 p.64〜65、Read and Think p.66）
-- 参考: 1年 Unit 6「A Rakugo Performer from the U.K.」は p.71 から
+- ページ画像の URL を直接開くと 403 になることがある。そのときは先に本棚から教科書を開いて（ビューアが開けば OK）、それからページ画像の URL を開く
+- 読み取り済み（各 Unit とも 扉 → Part 1（2ページ）→ Part 2（2ページ）→ Read and Think（1ページ））
+  - 1年 Unit 5「My Brother in Hawaii」（扉 p.61、本文 p.62〜66）
+  - 1年 Unit 6「A Rakugo Performer from the U.K.」（扉 p.71、本文 p.72〜76）
+  - 1年 Unit 7「An Online Tour of the U.K.」（扉 p.81、本文 p.82〜86）
+  - 1年 Unit 8「Think Globally, Act Locally」（扉 p.91、本文 p.92〜96）
+- 参考: 次の Unit 9 は p.101 前後から（未確認）
 
 ## 動作環境
 - 音声認識は Chrome / Edge（パソコン）、Safari（iPhone・iPad）で動く。Firefox は不可

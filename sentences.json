@@ -55,17 +55,218 @@
           ]
         }
       ]
+    },
+    {
+      "id": "g1-u6",
+      "grade": 1,
+      "label": "1年 Unit 6",
+      "title": "A Rakugo Performer from the U.K.",
+      "pages": "教科書 p.72〜76",
+      "parts": [
+        {
+          "name": "Part 1",
+          "note": "純とアナが文化祭の準備中にトムと話す",
+          "sentences": [
+            { "speaker": "Jun", "text": "Oh, that's Tom." },
+            { "speaker": "Jun", "text": "Do you know him?" },
+            { "speaker": "Anna", "text": "No, I don't." },
+            { "speaker": "Anna", "text": "Is he your friend?" },
+            { "speaker": "Jun", "text": "Yes. He's in Class 2-2." },
+            { "speaker": "Jun", "text": "Let's say hi to him. Hello, Tom." },
+            { "speaker": "Tom", "text": "Hi. How's everything?" },
+            { "speaker": "Jun", "text": "Everything is fine." },
+            { "speaker": "Jun", "text": "Oh, what's that?" },
+            { "speaker": "Tom", "text": "This is a poster for a rakugo show." },
+            { "speaker": "Anna", "text": "Oh, that's Diane Kichijitsu." },
+            { "speaker": "Anna", "text": "I like her." },
+            { "speaker": "Jun", "text": "Who is she?" },
+            { "speaker": "Anna", "text": "She's a rakugo performer from the U.K." },
+            { "speaker": "Anna", "text": "I want to see her." },
+            { "speaker": "Jun", "text": "Why don't we go together?" }
+          ]
+        },
+        {
+          "name": "Part 2",
+          "note": "文化祭の当日、4人で落語を見に来た",
+          "sentences": [
+            { "speaker": "Eddy", "text": "The show starts in five minutes." },
+            { "speaker": "Anna", "text": "I can't wait!" },
+            { "speaker": "Anna", "text": "Oh, whose ticket is this?" },
+            { "speaker": "Anna", "text": "Is it yours, Eddy?" },
+            { "speaker": "Eddy", "text": "No. I have mine." },
+            { "speaker": "Eddy", "text": "Maybe it's Riko's." },
+            { "speaker": "Riko", "text": "Oops! Yes, it's mine. Thanks." },
+            { "speaker": "Anna", "text": "Be careful with that." },
+            { "speaker": "Eddy", "text": "Wow. It's very crowded here." },
+            { "speaker": "Jun", "text": "Yes. Rakugo has a long history, and it's still popular today." },
+            { "speaker": "Anna", "text": "How old is rakugo?" },
+            { "speaker": "Jun", "text": "Well, it's over 400 years old." },
+            { "speaker": "Anna", "text": "Over 400? Wow!" }
+          ]
+        },
+        {
+          "name": "Read and Think",
+          "note": "インタビュー記事「Questions for Diane Kichijitsu」",
+          "sentences": [
+            { "text": "What is rakugo?" },
+            { "text": "Rakugo is Japanese comic storytelling." },
+            { "text": "A performer on a cushion plays different roles." },
+            { "text": "The performer uses only two props, a fan and a hand towel." },
+            { "text": "Which do you speak in your shows, English or Japanese?" },
+            { "text": "I usually speak English, but I sometimes speak Japanese." },
+            { "text": "Which do you usually wear, kimonos or casual clothes?" },
+            { "text": "I usually wear casual clothes, but I love kimonos." },
+            { "text": "I have a large kimono collection." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g1-u7",
+      "grade": 1,
+      "label": "1年 Unit 7",
+      "title": "An Online Tour of the U.K.",
+      "pages": "教科書 p.82〜86",
+      "parts": [
+        {
+          "name": "Part 1",
+          "note": "ある土曜日、アナがエディに電話",
+          "sentences": [
+            { "speaker": "Eddy", "text": "Hello?" },
+            { "speaker": "Anna", "text": "Hello, Eddy? This is Anna." },
+            { "speaker": "Anna", "text": "Are you busy now?" },
+            { "speaker": "Eddy", "text": "No. I'm watching TV, but I can talk. What's up?" },
+            { "speaker": "Anna", "text": "I'm thinking about tomorrow." },
+            { "speaker": "Anna", "text": "Do you have any plans?" },
+            { "speaker": "Eddy", "text": "Tomorrow? No, I'm free. Why?" },
+            { "speaker": "Anna", "text": "Let's visit the U.K. together." },
+            { "speaker": "Eddy", "text": "The U.K.? What do you mean?" },
+            { "speaker": "Anna", "text": "Well, I'm talking about an online tour." },
+            { "speaker": "Eddy", "text": "Wow, sounds like fun." },
+            { "speaker": "Anna", "text": "Great. Can you come to my house at three?" },
+            { "speaker": "Eddy", "text": "Sure. I'm looking forward to it." }
+          ]
+        },
+        {
+          "name": "Part 2",
+          "note": "アナの家からオンラインツアーに参加（ロンドン・湖水地方）",
+          "sentences": [
+            { "speaker": "Kate", "text": "Welcome to our online tour. I'm Kate." },
+            { "speaker": "Kate", "text": "I'm at a market in London now." },
+            { "speaker": "Kate", "text": "You can buy food and souvenirs here." },
+            { "speaker": "Kate", "text": "Also, this place appears in the Harry Potter movies." },
+            { "speaker": "Eddy", "text": "Cool. What are those people doing?" },
+            { "speaker": "Kate", "text": "They're taking pictures." },
+            { "speaker": "John", "text": "Hi, I'm John." },
+            { "speaker": "John", "text": "I'm in the Lake District." },
+            { "speaker": "John", "text": "This place is the home of Peter Rabbit." },
+            { "speaker": "Riko", "text": "Wow, I love Peter Rabbit!" },
+            { "speaker": "Riko", "text": "Are you walking around a lake?" },
+            { "speaker": "John", "text": "Yes, I am." },
+            { "speaker": "John", "text": "It's very beautiful." }
+          ]
+        },
+        {
+          "name": "Read and Think",
+          "note": "エディの母親からのチャット",
+          "sentences": [
+            { "speaker": "Mom", "text": "Eddy, what are you doing?" },
+            { "speaker": "Mom", "text": "It's 6 o'clock." },
+            { "speaker": "Mom", "text": "Are you still with your friends?" },
+            { "speaker": "Eddy", "text": "Yes, I'm sorry." },
+            { "speaker": "Eddy", "text": "We're traveling in London now." },
+            { "speaker": "Eddy", "text": "It's a big city." },
+            { "speaker": "Mom", "text": "London? What a funny excuse!" },
+            { "speaker": "Eddy", "text": "Don't be angry." },
+            { "speaker": "Eddy", "text": "We're taking an online tour." },
+            { "speaker": "Eddy", "text": "We're looking at Buckingham Palace now." },
+            { "speaker": "Eddy", "text": "The guide is taking some pictures for us." },
+            { "speaker": "Mom", "text": "An online tour? How interesting!" },
+            { "speaker": "Mom", "text": "Well, that sounds exciting, but don't be too late." },
+            { "speaker": "Eddy", "text": "OK, Mom. Thanks!" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g1-u8",
+      "grade": 1,
+      "label": "1年 Unit 8",
+      "title": "Think Globally, Act Locally",
+      "pages": "教科書 p.92〜96",
+      "parts": [
+        {
+          "name": "Part 1",
+          "note": "純が目標とする人（いとこの美奈）についてスピーチ",
+          "sentences": [
+            { "text": "This is Mina, my cousin." },
+            { "text": "She works in an ethnic restaurant in our town." },
+            { "text": "She loves Africa." },
+            { "text": "Every summer, she visits Kenya as a volunteer." },
+            { "text": "She wants to help people in need." },
+            { "text": "Some children can't go to school." },
+            { "text": "It's a big problem in some countries." },
+            { "text": "Mina teaches children in Kenya." },
+            { "text": "She always tries to do her best." },
+            { "text": "I respect her, and I want to become like her." }
+          ]
+        },
+        {
+          "name": "Part 2",
+          "note": "美奈が働く民族料理店で",
+          "sentences": [
+            { "speaker": "Jun", "text": "Let's eat some African food." },
+            { "speaker": "Riko", "text": "What do you want to eat?" },
+            { "speaker": "Eddy", "text": "I want to eat meat pie, bean soup, chicken curry, ..." },
+            { "speaker": "Riko", "text": "We can't eat all that food, Eddy." },
+            { "speaker": "Riko", "text": "We need to reduce food waste." },
+            { "speaker": "Eddy", "text": "You're right." },
+            { "speaker": "Mina", "text": "In our restaurant, we try to reduce plastic waste." },
+            { "speaker": "Mina", "text": "We use paper straws." },
+            { "speaker": "Mina", "text": "We make original reusable bags, too." },
+            { "speaker": "Mina", "text": "Do you want to see one?" },
+            { "speaker": "Eddy", "text": "Yes, of course!" }
+          ]
+        },
+        {
+          "name": "Read and Think",
+          "note": "ボランティア団体のポスター「We Need Your Help!」",
+          "sentences": [
+            { "text": "The children in this picture are getting clean water from a well." },
+            { "text": "They look happy." },
+            { "text": "On the other hand, in some villages, children collect water at the river." },
+            { "text": "It is very far." },
+            { "text": "They walk for a long time every day." },
+            { "text": "They want to go to school, but they do not have time." },
+            { "text": "Our volunteer group builds wells in places like these." },
+            { "text": "We are collecting money for them." },
+            { "text": "We need your help." }
+          ]
+        }
+      ]
     }
   ],
   "names": {
     "fumiya": ["fumiya", "fumia", "fumio", "fumiyah", "foomiya"],
     "honolulu": ["honolulu", "honolulu's"],
     "hawaii": ["hawaii", "hawai", "hawaiian"],
-    "riko": ["riko", "rico", "reko", "ricoh"],
+    "riko": ["riko", "rico", "reko", "ricoh", "riko's", "rico's", "reko's", "ricoh's"],
     "eddy": ["eddy", "eddie", "eddi"],
     "maria": ["maria", "mariah"],
     "cafe": ["cafe", "caffe"],
     "loco": ["loco", "loko", "locko"],
-    "moco": ["moco", "moko", "mocco"]
+    "moco": ["moco", "moko", "mocco"],
+    "tom": ["tom", "tomm"],
+    "anna": ["anna", "ana", "anne", "annah"],
+    "jun": ["jun", "june", "joon", "jun's"],
+    "diane": ["diane", "dianne", "diana", "dian", "dyan"],
+    "kichijitsu": ["kichijitsu", "kichijitsu's", "kichi-jitsu", "kitchijitsu", "kichijutsu"],
+    "rakugo": ["rakugo", "rakugo's", "rakugou", "racugo", "rakuga"],
+    "kate": ["kate", "cate", "kait"],
+    "john": ["john", "jon"],
+    "mina": ["mina", "meena", "mena", "minah"],
+    "kenya": ["kenya", "kenia"],
+    "potter": ["potter", "potters"],
+    "buckingham": ["buckingham", "buckinghams"]
   }
 }
