@@ -18,7 +18,7 @@
     <div class="card start-card">
       <p class="eyebrow">READ ALOUD</p>
       <h1 class="title">教科書 音読チェック</h1>
-      <p class="lead">教科書の本文を1文ずつ声に出して読もう。言えた単語は緑、うまく伝わらなかった単語は赤で表示されます。</p>
+      <p class="lead">教科書の本文を1文ずつ声に出して読もう。言えた単語は緑、うまく伝わらなかった単語は赤で表示されます。スタートを押すと、マイクを使ってよいか聞かれるので「許可」を選んでください。</p>
 
       <div id="data-status" class="data-status" aria-live="polite"></div>
 
@@ -35,6 +35,7 @@
       <button type="button" id="start-btn" class="btn btn-primary btn-large" disabled>
         スタート
       </button>
+      <p class="support-note hidden" id="mic-start-note"></p>
       <p class="hint" id="start-hint">本文データを読み込み中…</p>
       <div class="mic-test">
         <button type="button" id="mic-test-btn" class="speak-btn">

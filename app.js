@@ -21,6 +21,7 @@
     micMeter: $("mic-meter"),
     micMeterFill: $("mic-meter-fill"),
     micTestStatus: $("mic-test-status"),
+    micStartNote: $("mic-start-note"),
 
     progressText: $("progress-text"),
     partText: $("part-text"),
@@ -476,6 +477,31 @@
     }
   }
 
+  /* ---------- マイクの許可 ----------
+     スタートを押したときに一度マイクを開いて許可を取る（すぐ閉じる）。
+     音声認識だけだと、ブラウザによってはマイクが有効にならないため。 */
+  let micReady = false;
+  async function ensureMic() {
+    if (micReady || !SR) return true;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return true;
+    el.micStartNote.classList.add("hidden");
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      stream.getTracks().forEach((t) => t.stop());
+      micReady = true;
+      return true;
+    } catch (err) {
+      const name = err && err.name;
+      if (name === "NotFoundError" || name === "OverconstrainedError") {
+        el.micStartNote.textContent = "マイクが見つかりません。マイクをつないでから、もう一度スタートを押してください（Mac mini には本体にマイクがありません）。";
+      } else {
+        el.micStartNote.textContent = "マイクの使用が許可されませんでした。ブラウザでこのページのマイクを「許可」にしてから、もう一度スタートを押してください。";
+      }
+      el.micStartNote.classList.remove("hidden");
+      return false;
+    }
+  }
+
   /* ---------- マイクのテスト ---------- */
   let micTest = null;
   async function runMicTest() {
@@ -524,6 +550,7 @@
       stream.getTracks().forEach((t) => t.stop());
       ctx.close();
       micTest = null;
+      micReady = true;
       el.micTestBtn.disabled = false;
       el.micMeterFill.style.width = "0%";
       el.micTestStatus.textContent = peak > 0.15
@@ -596,7 +623,15 @@
     renderPartOptions();
   });
 
-  el.startBtn.addEventListener("click", () => startSession(buildSession()));
+  el.startBtn.addEventListener("click", async () => {
+    if (el.startBtn.disabled) return;
+    el.startBtn.disabled = true;
+    el.startBtn.textContent = "マイクを準備しています…";
+    const ok = await ensureMic();
+    el.startBtn.disabled = false;
+    el.startBtn.textContent = "スタート";
+    if (ok) startSession(buildSession());
+  });
   el.micTestBtn.addEventListener("click", runMicTest);
 
   el.sentence.addEventListener("click", (e) => {

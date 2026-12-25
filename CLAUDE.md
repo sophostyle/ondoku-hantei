@@ -4,7 +4,7 @@
 
 ## ファイル
 - `index.html` / `style.css` … 画面。見た目は `sophostyle/nihongo-eigo` に合わせている
-- `app.js` … 画面の動き、音声認識（Web Speech API, en-US, continuous, maxAlternatives 5）、お手本の読み上げ（speechSynthesis）、マイクのテスト（getUserMedia の音量バー）
+- `app.js` … 画面の動き、音声認識（Web Speech API, en-US, continuous, maxAlternatives 5）、お手本の読み上げ（speechSynthesis）、マイクのテスト（getUserMedia の音量バー）。スタートを押したときに getUserMedia で一度マイクを開いて許可を取る（音声認識だけだとマイクが有効にならないブラウザがあるため）
   - 聞く時間: 押してから話し始めるまで10秒待つ／話したあと3.5秒黙ったら判定／最長45秒。ブラウザが途中で勝手に聞き取りを終えたら、聞き取った分をつなげたまま自動で聞き直す（最大10回）
 - `match.js` … 正解の文と聞き取った文の照らし合わせ（最長共通部分列）。短縮形・数字・時刻（6:00）・ハイフン・略語の点（U.K.）・イギリス式つづり・2語に分かれた聞き取りを同じとみなす。Node でも `require` できる
 - `sentences.json` … 本文データ
