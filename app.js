@@ -376,6 +376,23 @@
       session.finalsByIndex = [];
       session.interim = "";
 
+      const micError = ["not-allowed", "service-not-allowed", "audio-capture"].includes(session.error);
+      if (micError && !session.micRetried && state.listening) {
+        // マイクが使えなくなっていたら、一度だけ開き直して聞き直す
+        session.micRetried = true;
+        session.error = "";
+        session.stopping = false;
+        releaseMic();
+        ensureMic().then((ok) => {
+          if (!ok || !state.listening || !session) {
+            if (state.listening) finishListening();
+            return;
+          }
+          try { openRecognizer(); } catch (err) { console.warn(err); finishListening(); }
+        });
+        return;
+      }
+
       const timeLeft = Date.now() < session.deadline;
       session.restarts++;
       if (!session.stopping && timeLeft && state.listening && session.restarts <= 10) {
@@ -396,9 +413,13 @@
     rec.start();
   }
 
-  function startListening() {
+  async function startListening() {
     if (!SR || state.listening) return;
     if (TTS) window.speechSynthesis.cancel();
+    if (!micIsLive()) {
+      const ok = await ensureMic();
+      if (!ok) return;
+    }
 
     const item = state.session[state.idx];
     session = {
@@ -409,6 +430,7 @@
       stopping: false,
       error: "",
       restarts: 0,
+      micRetried: false,
       deadline: Date.now() + MAX_LISTEN_MS,
     };
 
@@ -478,28 +500,39 @@
   }
 
   /* ---------- マイクの許可 ----------
-     スタートを押したときに一度マイクを開いて許可を取る（すぐ閉じる）。
-     音声認識だけだと、ブラウザによってはマイクが有効にならないため。 */
-  let micReady = false;
+     スタートを押したときにマイクを開いて許可を取り、練習している間は開いたままにする。
+     閉じてしまうと、ブラウザ（特に Safari）によっては次の文でマイクが使えなくなるため。
+     終了画面・はじめの画面に戻ったら閉じる。 */
+  let micStream = null;
+
+  function micIsLive() {
+    return !!micStream && micStream.getAudioTracks().some((t) => t.readyState === "live");
+  }
+
   async function ensureMic() {
-    if (micReady || !SR) return true;
+    if (!SR) return true;
+    if (micIsLive()) return true;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return true;
     el.micStartNote.classList.add("hidden");
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      stream.getTracks().forEach((t) => t.stop());
-      micReady = true;
+      releaseMic();
+      micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
       return true;
     } catch (err) {
       const name = err && err.name;
-      if (name === "NotFoundError" || name === "OverconstrainedError") {
-        el.micStartNote.textContent = "マイクが見つかりません。マイクをつないでから、もう一度スタートを押してください（Mac mini には本体にマイクがありません）。";
-      } else {
-        el.micStartNote.textContent = "マイクの使用が許可されませんでした。ブラウザでこのページのマイクを「許可」にしてから、もう一度スタートを押してください。";
-      }
+      const msg = (name === "NotFoundError" || name === "OverconstrainedError")
+        ? "マイクが見つかりません。マイクをつないでから、もう一度試してください（Mac mini には本体にマイクがありません）。"
+        : "マイクの使用が許可されませんでした。ブラウザでこのページのマイクを「許可」にしてから、もう一度試してください。";
+      el.micStartNote.textContent = msg;
       el.micStartNote.classList.remove("hidden");
+      if (!el.screenQuiz.classList.contains("hidden")) showMessage(msg);
       return false;
     }
+  }
+
+  function releaseMic() {
+    if (micStream) micStream.getTracks().forEach((t) => t.stop());
+    micStream = null;
   }
 
   /* ---------- マイクのテスト ---------- */
@@ -550,7 +583,6 @@
       stream.getTracks().forEach((t) => t.stop());
       ctx.close();
       micTest = null;
-      micReady = true;
       el.micTestBtn.disabled = false;
       el.micMeterFill.style.width = "0%";
       el.micTestStatus.textContent = peak > 0.15
@@ -562,6 +594,7 @@
 
   /* ---------- 終了画面 ---------- */
   function showResult() {
+    releaseMic();
     stopListening(true);
     if (TTS) window.speechSynthesis.cancel();
     const left = [];
@@ -668,7 +701,10 @@
     if (state.leftover && state.leftover.length) startSession(state.leftover.slice());
   });
   el.retryBtn.addEventListener("click", () => startSession(buildSession()));
-  el.homeBtn.addEventListener("click", () => showScreen("start"));
+  el.homeBtn.addEventListener("click", () => {
+    releaseMic();
+    showScreen("start");
+  });
 
   /* ---------- 初期化 ---------- */
   if (TTS) {
