@@ -17,6 +17,10 @@
     startBtn: $("start-btn"),
     startHint: $("start-hint"),
     supportNote: $("support-note"),
+    micTestBtn: $("mic-test-btn"),
+    micMeter: $("mic-meter"),
+    micMeterFill: $("mic-meter-fill"),
+    micTestStatus: $("mic-test-status"),
 
     progressText: $("progress-text"),
     partText: $("part-text"),
@@ -43,8 +47,9 @@
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const TTS = "speechSynthesis" in window;
 
-  const SILENCE_MS = 2200;   // 話し終わってからこの時間で自動的に止める
-  const MAX_LISTEN_MS = 20000;
+  const WAIT_START_MS = 10000; // 押してから話し始めるまで待つ時間
+  const SILENCE_MS = 3500;     // 話したあと、黙ってからこの時間で自動的に止める
+  const MAX_LISTEN_MS = 45000; // 1回に聞く最長の時間
 
   const state = {
     units: [],
@@ -226,14 +231,15 @@
     }
   }
 
-  /* ---------- 音声認識 ---------- */
+  /* ---------- 音声認識 ----------
+     ・押してから話し始めるまでは WAIT_START_MS 待つ
+     ・話し始めたら、黙ってから SILENCE_MS たったら止める
+     ・ブラウザが途中で勝手に聞き取りを終えたら、つなげて聞き直す
+     ・全部で MAX_LISTEN_MS まで。ボタンをもう一度押せばいつでも止まる */
   let rec = null;
-  let finalsByIndex = []; // 確定した区切りごとの候補（認識結果の番号ごと）
-  let finals = [];        // 上を詰めたもの [[alt, alt, ...], ...]
-  let interim = "";
+  let session = null;      // 1回の「言ってみる」の状態
   let silenceTimer = null;
   let maxTimer = null;
-  let gotError = "";
 
   function setMicIdle() {
     state.listening = false;
@@ -242,9 +248,15 @@
     el.micBtn.disabled = !SR;
   }
 
+  function allSegments() {
+    if (!session) return [];
+    const segs = session.done.concat(session.finalsByIndex.filter(Boolean));
+    if (session.interim.trim()) segs.push([session.interim.trim()]);
+    return segs;
+  }
+
   function candidates() {
-    const segs = finals.slice();
-    if (interim.trim()) segs.push([interim]);
+    const segs = allSegments();
     if (!segs.length) return [];
     const base = segs.map((s) => s[0]);
     const list = [base.join(" ")];
@@ -259,21 +271,19 @@
     return list;
   }
 
-  function resetSilenceTimer() {
-    clearTimeout(silenceTimer);
-    silenceTimer = setTimeout(() => stopListening(false), SILENCE_MS);
+  function setListenStatus(text) {
+    el.heard.textContent = text;
+    el.heard.classList.remove("hidden");
   }
 
-  function startListening() {
-    if (!SR || state.listening) return;
-    if (TTS) window.speechSynthesis.cancel();
+  function armSilenceTimer() {
+    clearTimeout(silenceTimer);
+    const wait = session && session.heardSomething ? SILENCE_MS : WAIT_START_MS;
+    silenceTimer = setTimeout(() => stopListening(false), wait);
+  }
 
-    finalsByIndex = [];
-    finals = [];
-    interim = "";
-    gotError = "";
+  function openRecognizer() {
     const item = state.session[state.idx];
-
     const thisRec = new SR();
     rec = thisRec;
     rec.lang = "en-US";
@@ -281,20 +291,35 @@
     rec.continuous = true;
     rec.maxAlternatives = 5;
 
+    const markHeard = () => {
+      if (!session.heardSomething) {
+        session.heardSomething = true;
+        setListenStatus("聞こえています…");
+      }
+    };
+
+    rec.onspeechstart = () => {
+      if (rec !== thisRec) return;
+      markHeard();
+      armSilenceTimer();
+    };
+
     rec.onresult = (e) => {
       if (rec !== thisRec) return;
-      interim = "";
+      session.interim = "";
       for (let i = e.resultIndex; i < e.results.length; i++) {
         const r = e.results[i];
         if (r.isFinal) {
           const alts = [];
           for (let a = 0; a < r.length; a++) alts.push(r[a].transcript);
-          finalsByIndex[i] = alts;
+          session.finalsByIndex[i] = alts;
         } else {
-          interim += r[0].transcript + " ";
+          session.interim += r[0].transcript + " ";
         }
       }
-      finals = finalsByIndex.filter(Boolean);
+      markHeard();
+      const segs = allSegments();
+      if (segs.length) setListenStatus("聞こえています：" + segs.map((x) => x[0]).join(" "));
       const best = OndokuMatch.evaluateBest(item.text, candidates(), state.aliases);
       if (best) {
         renderWords(best.words, true);
@@ -303,35 +328,76 @@
           return;
         }
       }
-      resetSilenceTimer();
+      armSilenceTimer();
     };
 
     rec.onerror = (e) => {
       if (rec !== thisRec) return;
-      gotError = e.error || "error";
+      const err = e.error || "error";
+      // 黙っていた・中断されただけなら、聞き直しを続ける
+      if (err === "no-speech" || err === "aborted") return;
+      session.error = err;
+      session.stopping = true;
     };
 
     rec.onend = () => {
       if (rec !== thisRec) return;
+      // この回で確定した分を取っておく
+      session.done = session.done.concat(session.finalsByIndex.filter(Boolean));
+      if (session.interim.trim()) session.done.push([session.interim.trim()]);
+      session.finalsByIndex = [];
+      session.interim = "";
+
+      const timeLeft = Date.now() < session.deadline;
+      session.restarts++;
+      if (!session.stopping && timeLeft && state.listening && session.restarts <= 10) {
+        // ブラウザが勝手に終えたので、もう一度聞き始める
+        try {
+          openRecognizer();
+          return;
+        } catch (err) {
+          console.warn(err);
+        }
+      }
       clearTimeout(silenceTimer);
       clearTimeout(maxTimer);
       if (!state.listening) return;
       finishListening();
     };
 
+    rec.start();
+  }
+
+  function startListening() {
+    if (!SR || state.listening) return;
+    if (TTS) window.speechSynthesis.cancel();
+
+    const item = state.session[state.idx];
+    session = {
+      done: [],
+      finalsByIndex: [],
+      interim: "",
+      heardSomething: false,
+      stopping: false,
+      error: "",
+      restarts: 0,
+      deadline: Date.now() + MAX_LISTEN_MS,
+    };
+
     try {
-      rec.start();
+      openRecognizer();
     } catch (err) {
       console.warn(err);
+      showMessage("音声認識を始められませんでした。ページを読み込み直して、もう一度試してください。");
       return;
     }
     state.listening = true;
     el.micBtn.classList.add("is-listening");
-    el.micLabel.textContent = "聞いています…（タップで終わる）";
-    el.heard.classList.add("hidden");
+    el.micLabel.textContent = "聞いています…（読み終わったらタップ）";
     el.feedback.className = "feedback hidden";
+    setListenStatus("どうぞ、読んでください");
     renderWords(item.text.split(/\s+/).map((t) => ({ text: t, ok: null })), true);
-    resetSilenceTimer();
+    armSilenceTimer();
     maxTimer = setTimeout(() => stopListening(false), MAX_LISTEN_MS);
   }
 
@@ -341,6 +407,7 @@
     clearTimeout(maxTimer);
     if (!rec) return;
     const r = rec;
+    if (session) session.stopping = true;
     if (discard) {
       state.listening = false;
       rec = null;
@@ -353,6 +420,7 @@
   function finishListening() {
     const item = state.session[state.idx];
     const best = OndokuMatch.evaluateBest(item.text, candidates(), state.aliases);
+    const gotError = session ? session.error : "";
     rec = null;
     setMicIdle();
 
@@ -369,14 +437,73 @@
     else renderWords(item.text.split(/\s+/).map((t) => ({ text: t, ok: null })), false);
 
     if (gotError === "not-allowed" || gotError === "service-not-allowed") {
-      showMessage("マイクが使えません。ブラウザのアドレスバーの近くにあるマイクの設定で「許可」にしてください。");
+      showMessage("マイクが使えません。ブラウザのアドレスバーの近くにあるマイクの設定で「許可」にしてください。Safariの場合は、Macの「システム設定」で音声入力（Siri）がオンになっているかも確認してください。");
     } else if (gotError === "network") {
       showMessage("音声認識にはインターネット接続が必要です。接続を確認して、もう一度試してください。");
     } else if (gotError === "audio-capture") {
-      showMessage("マイクが見つかりません。マイクがつながっているか確認してください。");
+      showMessage("マイクが見つかりません。マイクがつながっているか確認してください。（Mac mini には本体にマイクがありません）");
+    } else if (gotError) {
+      showMessage(`音声認識でエラーが出ました（${gotError}）。もう一度試してください。`);
     } else {
-      showMessage("聞き取れませんでした。マイクに少し近づいて、はっきり言ってみよう。");
+      showMessage("声が聞こえませんでした。はじめの画面の「マイクのテスト」で、声に合わせてバーが動くか確かめてみてください。");
     }
+  }
+
+  /* ---------- マイクのテスト ---------- */
+  let micTest = null;
+  async function runMicTest() {
+    if (micTest) return;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      el.micTestStatus.textContent = "このブラウザではマイクのテストができません。";
+      return;
+    }
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch (err) {
+      el.micTestStatus.textContent = err && err.name === "NotFoundError"
+        ? "マイクが見つかりません。マイクをつないでください（Mac mini には本体にマイクがありません）。"
+        : "マイクの使用が許可されていません。ブラウザの設定でマイクを「許可」にしてください。";
+      return;
+    }
+    const track = stream.getAudioTracks()[0];
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const src = ctx.createMediaStreamSource(stream);
+    const analyser = ctx.createAnalyser();
+    analyser.fftSize = 1024;
+    src.connect(analyser);
+    const buf = new Uint8Array(analyser.fftSize);
+    let peak = 0;
+    micTest = { stream, ctx };
+    el.micTestBtn.disabled = true;
+    el.micMeter.classList.remove("hidden");
+    el.micTestStatus.textContent = `使っているマイク：${(track && track.label) || "（名前不明）"}　何か話してみてください…`;
+
+    const endAt = Date.now() + 6000;
+    const tick = () => {
+      analyser.getByteTimeDomainData(buf);
+      let sum = 0;
+      for (let i = 0; i < buf.length; i++) {
+        const v = (buf[i] - 128) / 128;
+        sum += v * v;
+      }
+      const level = Math.min(1, Math.sqrt(sum / buf.length) * 6);
+      peak = Math.max(peak, level);
+      el.micMeterFill.style.width = `${Math.round(level * 100)}%`;
+      if (Date.now() < endAt) {
+        requestAnimationFrame(tick);
+        return;
+      }
+      stream.getTracks().forEach((t) => t.stop());
+      ctx.close();
+      micTest = null;
+      el.micTestBtn.disabled = false;
+      el.micMeterFill.style.width = "0%";
+      el.micTestStatus.textContent = peak > 0.15
+        ? "✅ マイクに声が届いています。"
+        : "⚠️ 声がほとんど届いていません。マイクの接続や、Macの「システム設定」→「サウンド」→「入力」でマイクが選ばれているか確認してください。";
+    };
+    tick();
   }
 
   /* ---------- 終了画面 ---------- */
@@ -443,6 +570,7 @@
   });
 
   el.startBtn.addEventListener("click", () => startSession(buildSession()));
+  el.micTestBtn.addEventListener("click", runMicTest);
 
   el.sentence.addEventListener("click", (e) => {
     const w = e.target.closest(".word");
