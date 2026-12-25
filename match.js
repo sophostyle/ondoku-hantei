@@ -162,10 +162,22 @@
     return matched;
   }
 
+  // 判定しない単語（日本語の名前など）かどうか。"Riko's" も "riko" として調べる
+  function isSkipWord(word, skip) {
+    if (!skip || !skip.size) return false;
+    const w = normalizeWord(word).replace(/'s$/, "");
+    return skip.has(w);
+  }
+
   // 1つの聞き取り結果を評価する
-  // 戻り値: { words: [{text, ok}], okCount, total, allOk }
-  function evaluate(targetText, heardText, aliases) {
-    const t = tokenizeTarget(targetText, aliases);
+  // skip: 判定しない単語の Set（normalizeWord した形）。その単語は常に ok、skip: true
+  // 戻り値: { words: [{text, ok, skip}], okCount, total, allOk }
+  function evaluate(targetText, heardText, aliases, skip) {
+    const displayAll = targetText.split(/\s+/).filter(Boolean);
+    const skipped = displayAll.map((w) => isSkipWord(w, skip));
+    // 判定する単語だけで照らし合わせる（判定しない単語は空白に置きかえて位置をそろえる）
+    const judged = displayAll.map((w, i) => (skipped[i] ? "\u0000" : w)).join(" ");
+    const t = tokenizeTarget(judged, aliases);
     const heard = tokenizeHeard(heardText || "", aliases, new Set(t.flat));
     const matchedFlat = lcsMatched(t.flat, heard);
 
@@ -176,24 +188,28 @@
       if (!matchedFlat[k]) ok[owner] = false;
     });
 
-    const words = t.display.map((text, i) => ({ text, ok: hasToken[i] ? ok[i] : true }));
+    const words = displayAll.map((text, i) => ({
+      text,
+      ok: skipped[i] ? true : (hasToken[i] ? ok[i] : true),
+      skip: skipped[i],
+    }));
     const okCount = words.filter((w) => w.ok).length;
     return { words, okCount, total: words.length, allOk: okCount === words.length };
   }
 
   // 聞き取りの候補がいくつかあるときは、いちばん多く合っているものを選ぶ
-  function evaluateBest(targetText, candidates, aliases) {
+  function evaluateBest(targetText, candidates, aliases, skip) {
     let best = null;
     (candidates || []).forEach((heard) => {
       if (!heard || !heard.trim()) return;
-      const r = evaluate(targetText, heard, aliases);
+      const r = evaluate(targetText, heard, aliases, skip);
       r.heard = heard.trim();
       if (!best || r.okCount > best.okCount) best = r;
     });
     return best;
   }
 
-  const api = { evaluate, evaluateBest, buildAliasMap, normalizeWord, numberToWords };
+  const api = { evaluate, evaluateBest, buildAliasMap, normalizeWord, numberToWords, isSkipWord };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.OndokuMatch = api;
 })(typeof window !== "undefined" ? window : this);

@@ -54,6 +54,8 @@
   const state = {
     units: [],
     aliases: {},
+    skip: new Set(),       // 判定しない単語（日本語の名前など）
+    ttsSpell: [],          // [正規表現, お手本で読ませるつづり]
     unitIdx: 0,
     partSel: "0",          // パート番号の文字列、または "all"
     session: [],           // [{text, speaker, partName}]
@@ -70,6 +72,15 @@
       const data = await res.json();
       state.units = (data.units || []).filter((u) => u && Array.isArray(u.parts) && u.parts.length);
       state.aliases = OndokuMatch.buildAliasMap(data.names);
+      // 日本語の名前・言葉：判定しない単語と、お手本で読ませるつづり
+      const jp = data.japanese || {};
+      state.skip = new Set();
+      state.ttsSpell = [];
+      Object.keys(jp).forEach((word) => {
+        if (word.startsWith("_")) return;
+        state.skip.add(OndokuMatch.normalizeWord(word));
+        if (jp[word]) state.ttsSpell.push([new RegExp(`\\b${word}\\b`, "gi"), jp[word]]);
+      });
       if (!state.units.length) {
         showDataError("本文データがありません。sentences.json を確認してください。");
         return;
@@ -149,14 +160,28 @@
     window.scrollTo(0, 0);
   }
 
+  // まだ言っていない文の単語（判定しない単語には印をつける）
+  function plainWords(text) {
+    return text.split(/\s+/).filter(Boolean).map((t) => ({
+      text: t,
+      ok: null,
+      skip: OndokuMatch.isSkipWord(t, state.skip),
+    }));
+  }
+
   function renderWords(words, live) {
     el.sentence.innerHTML = "";
     words.forEach((w, i) => {
       if (i > 0) el.sentence.appendChild(document.createTextNode(" "));
       const span = document.createElement("span");
       span.className = "word";
-      if (w.ok === true) span.classList.add("is-ok");
-      if (w.ok === false && !live) span.classList.add("is-ng");
+      if (w.skip) {
+        span.classList.add("is-jp");
+        span.title = "日本語の名前・言葉は判定しません";
+      } else {
+        if (w.ok === true) span.classList.add("is-ok");
+        if (w.ok === false && !live) span.classList.add("is-ng");
+      }
       span.textContent = w.text;
       span.dataset.say = w.text;
       el.sentence.appendChild(span);
@@ -178,7 +203,7 @@
       renderWords(result.words, false);
       showFeedback(result);
     } else {
-      renderWords(item.text.split(/\s+/).map((t) => ({ text: t, ok: null })), false);
+      renderWords(plainWords(item.text), false);
       el.heard.classList.add("hidden");
       el.feedback.className = "feedback hidden";
     }
@@ -221,7 +246,9 @@
     stopListening(true);
     try {
       window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
+      let spoken = text;
+      state.ttsSpell.forEach(([re, spell]) => { spoken = spoken.replace(re, spell); });
+      const u = new SpeechSynthesisUtterance(spoken);
       u.lang = "en-US";
       if (voice) u.voice = voice;
       u.rate = el.slowCheck.checked ? 0.6 : 0.9;
@@ -320,7 +347,7 @@
       markHeard();
       const segs = allSegments();
       if (segs.length) setListenStatus("聞こえています：" + segs.map((x) => x[0]).join(" "));
-      const best = OndokuMatch.evaluateBest(item.text, candidates(), state.aliases);
+      const best = OndokuMatch.evaluateBest(item.text, candidates(), state.aliases, state.skip);
       if (best) {
         renderWords(best.words, true);
         if (best.allOk) {
@@ -396,7 +423,7 @@
     el.micLabel.textContent = "聞いています…（読み終わったらタップ）";
     el.feedback.className = "feedback hidden";
     setListenStatus("どうぞ、読んでください");
-    renderWords(item.text.split(/\s+/).map((t) => ({ text: t, ok: null })), true);
+    renderWords(plainWords(item.text), true);
     armSilenceTimer();
     maxTimer = setTimeout(() => stopListening(false), MAX_LISTEN_MS);
   }
@@ -419,7 +446,7 @@
 
   function finishListening() {
     const item = state.session[state.idx];
-    const best = OndokuMatch.evaluateBest(item.text, candidates(), state.aliases);
+    const best = OndokuMatch.evaluateBest(item.text, candidates(), state.aliases, state.skip);
     const gotError = session ? session.error : "";
     rec = null;
     setMicIdle();
@@ -434,7 +461,7 @@
 
     const prev = state.results[state.idx];
     if (prev) renderWords(prev.words, false);
-    else renderWords(item.text.split(/\s+/).map((t) => ({ text: t, ok: null })), false);
+    else renderWords(plainWords(item.text), false);
 
     if (gotError === "not-allowed" || gotError === "service-not-allowed") {
       showMessage("マイクが使えません。ブラウザのアドレスバーの近くにあるマイクの設定で「許可」にしてください。Safariの場合は、Macの「システム設定」で音声入力（Siri）がオンになっているかも確認してください。");
@@ -523,7 +550,7 @@
         const li = document.createElement("li");
         const p = document.createElement("div");
         p.className = "w-sentence";
-        const words = result ? result.words : item.text.split(/\s+/).map((t) => ({ text: t, ok: null }));
+        const words = result ? result.words : plainWords(item.text);
         words.forEach((w, k) => {
           if (k > 0) p.appendChild(document.createTextNode(" "));
           const s = document.createElement("span");

@@ -246,6 +246,15 @@
       ]
     }
   ],
+  "japanese": {
+    "_説明": "日本語の名前・言葉。音読の判定をしない（日本語の読み方で言ってOK）。値はお手本の音声で日本語らしく読ませるためのつづり",
+    "Fumiya": "Foomeeyah",
+    "Riko": "Reekoh",
+    "Mina": "Meenah",
+    "Jun": "Joon",
+    "Kichijitsu": "Keechee jeetsoo",
+    "rakugo": "rahkoo goh"
+  },
   "names": {
     "fumiya": ["fumiya", "fumia", "fumio", "fumiyah", "foomiya"],
     "honolulu": ["honolulu", "honolulu's"],
