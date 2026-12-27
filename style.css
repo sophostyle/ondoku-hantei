@@ -567,3 +567,9 @@ button, input { font-family: inherit; }
   border-bottom: 1.5px dotted var(--color-accent);
   border-radius: 6px 6px 0 0;
 }
+
+/* スマホの幅で、Unit のボタンがカードからはみ出さないようにする */
+.count-field { min-width: 0; }
+.choice-list { grid-template-columns: minmax(0, 1fr); }
+.choice-list .choice-btn { min-width: 0; max-width: 100%; }
+.choice-list .choice-main { white-space: normal; overflow-wrap: anywhere; }

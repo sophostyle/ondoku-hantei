@@ -57,8 +57,8 @@
     aliases: {},
     skip: new Set(),       // 判定しない単語（日本語の名前など）
     ttsSpell: [],          // [正規表現, お手本で読ませるつづり]
-    unitIdx: 0,
-    partSel: "0",          // パート番号の文字列、または "all"
+    unitSel: [0],          // 選んだ Unit の番号（いつも1つ以上）
+    partSel: null,         // 選んだパートの名前の一覧（空 = 全部）。最初は先頭のパート
     session: [],           // [{text, speaker, partName}]
     results: [],           // session と同じ並び。{words, heard, allOk} または null
     idx: 0,
@@ -104,12 +104,23 @@
   }
 
   /* ---------- スタート画面 ---------- */
+  // 複数選択：押すたびに入れたり外したりする
+  function toggle(list, value) {
+    return list.includes(value) ? list.filter((v) => v !== value) : [...list, value];
+  }
+
+  // 選んだ Unit（教科書の順）
+  function selectedUnits() {
+    return state.units.filter((u, i) => state.unitSel.includes(i));
+  }
+
   function renderUnitOptions() {
     el.unitOptions.innerHTML = "";
     state.units.forEach((u, i) => {
       const b = document.createElement("button");
       b.type = "button";
-      b.className = "choice-btn" + (i === state.unitIdx ? " is-selected" : "");
+      b.className = "choice-btn" + (state.unitSel.includes(i) ? " is-selected" : "");
+      b.setAttribute("aria-pressed", String(state.unitSel.includes(i)));
       b.dataset.idx = String(i);
       b.innerHTML = `<span class="choice-main"></span><span class="choice-sub"></span>`;
       b.querySelector(".choice-main").textContent = `${u.label}  ${u.title}`;
@@ -119,15 +130,18 @@
   }
 
   function renderPartOptions() {
-    const unit = state.units[state.unitIdx];
     el.partOptions.innerHTML = "";
-    const opts = unit.parts.map((p, i) => ({ value: String(i), label: p.name }));
-    opts.push({ value: "all", label: "全部" });
-    if (!opts.some((o) => o.value === state.partSel)) state.partSel = "0";
+    const names = [...new Set(selectedUnits().flatMap((u) => u.parts.map((p) => p.name)))];
+    if (state.partSel === null) state.partSel = names.slice(0, 1);
+    state.partSel = state.partSel.filter((n) => names.includes(n));
+    const opts = names.map((n) => ({ value: n, label: n }));
+    opts.push({ value: "", label: "全部" });
     opts.forEach((o) => {
       const b = document.createElement("button");
       b.type = "button";
-      b.className = "count-btn" + (o.value === state.partSel ? " is-selected" : "");
+      const isSelected = o.value === "" ? state.partSel.length === 0 : state.partSel.includes(o.value);
+      b.className = "count-btn" + (isSelected ? " is-selected" : "");
+      b.setAttribute("aria-pressed", String(isSelected));
       b.dataset.value = o.value;
       b.textContent = o.label;
       el.partOptions.appendChild(b);
@@ -135,11 +149,14 @@
   }
 
   function buildSession() {
-    const unit = state.units[state.unitIdx];
-    const parts = state.partSel === "all" ? unit.parts : [unit.parts[Number(state.partSel)]];
+    const units = selectedUnits();
     const list = [];
-    parts.forEach((p) => {
-      p.sentences.forEach((s) => list.push({ text: s.text, speaker: s.speaker || "", partName: p.name }));
+    units.forEach((u) => {
+      u.parts.filter((p) => state.partSel.length === 0 || state.partSel.includes(p.name)).forEach((p) => {
+        // Unit を2つ以上選んだときは、どの Unit の文かも出す
+        const partName = units.length > 1 ? `${u.label} ${p.name}` : p.name;
+        p.sentences.forEach((s) => list.push({ text: s.text, speaker: s.speaker || "", partName }));
+      });
     });
     return list;
   }
@@ -644,7 +661,9 @@
   el.unitOptions.addEventListener("click", (e) => {
     const b = e.target.closest(".choice-btn");
     if (!b) return;
-    state.unitIdx = Number(b.dataset.idx);
+    const sel = toggle(state.unitSel, Number(b.dataset.idx));
+    if (sel.length === 0) return; // Unit は1つ以上選んでおく
+    state.unitSel = sel;
     renderUnitOptions();
     renderPartOptions();
   });
@@ -652,7 +671,7 @@
   el.partOptions.addEventListener("click", (e) => {
     const b = e.target.closest(".count-btn");
     if (!b) return;
-    state.partSel = b.dataset.value;
+    state.partSel = b.dataset.value === "" ? [] : toggle(state.partSel, b.dataset.value);
     renderPartOptions();
   });
 
